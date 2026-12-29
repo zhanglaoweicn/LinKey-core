@@ -84,7 +84,54 @@ const lessons = [
 ]
 type Lesson = (typeof lessons)[number]
 const scope = () => JSON.stringify([activeWorkspaceId(), getActiveChildId()])
-type Progress = { step: number; passed: number; saved: boolean }
+const review = [
+  [
+    '左力 8 N，力臂 3 cm。右力为 4 N，平衡时右力臂是多少？',
+    '3 cm',
+    '6 cm',
+    '12 cm',
+    '8 × 3 ÷ 4 = 6 cm。',
+  ],
+  [
+    '理想动滑轮由两段竖直绳支撑。匀速提升 80 N 重物 2 m，拉力做功多少？',
+    '80 J',
+    '320 J',
+    '160 J',
+    '拉力 40 N，绳端移动 4 m，做功 160 J。',
+  ],
+  [
+    '两个并联灯泡都亮着。只断开干路开关后，还有几盏灯亮？',
+    '0 盏',
+    '1 盏',
+    '2 盏',
+    '两条支路都必须经过干路，干路断开后均不能构成通路。',
+  ],
+] as const
+const correct = [2, 3, 1]
+const day = 86400000
+type Progress = {
+  step: number
+  passed: number
+  saved: boolean
+  observation?: string
+  conclusion?: string
+  due?: number
+  reviewed?: number
+}
+function restore(p: Progress): Progress {
+  const text = (v: unknown) => (typeof v === 'string' ? v.slice(0, 400) : '')
+  const stamp = (v: unknown) =>
+    typeof v === 'number' && Number.isSafeInteger(v) && v > 0 ? v : undefined
+  return {
+    step: p.step,
+    passed: p.passed,
+    saved: p.saved,
+    observation: text(p.observation),
+    conclusion: text(p.conclusion),
+    due: stamp(p.due),
+    reviewed: stamp(p.reviewed),
+  }
+}
 const blank = (): Progress => ({ step: 0, passed: 0, saved: false })
 const steps = ['想一想', '看例子', '做实验', '独立检测', '换题复测']
 
@@ -106,11 +153,25 @@ function Study({ owner, onLab }: { owner: string; onLab: (id: string) => void })
   const [accepted, consent] = useState(false)
   const [warning, warn] = useState('')
   const [state, update] = useState<Record<string, Progress>>({})
+  const [reviewAnswer, setReviewAnswer] = useState<number | null>(null)
+  const [now, tick] = useState(Date.now)
   const [ready, load] = useState(false)
+  useEffect(() => {
+    const refresh = () => tick(Date.now())
+    const handle = setInterval(refresh, 30000)
+    window.addEventListener('focus', refresh)
+    return () => {
+      clearInterval(handle)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
   const key = 'linkey.physics.v1.' + owner
   const lesson = lessons[selected]
   const progress = state[lesson.id] || blank()
   const { step, passed } = progress
+  const later = review[selected]
+  const due = !!progress.due && now >= progress.due && !progress.reviewed
+  const seen = useRef(false)
   const voice = useRef<SpeechSynthesisUtterance | null>(null)
   const stop = () => {
     if (voice.current) {
@@ -132,9 +193,10 @@ function Study({ owner, onLab }: { owner: string; onLab: (id: string) => void })
             [0, 1, 2].includes(p.passed) &&
             typeof p.saved === 'boolean'
           )
-            valid[item.id] = p
+            valid[item.id] = restore(p)
         }
         update(valid)
+        seen.current = true
         consent(true)
       }
     } catch {
@@ -146,20 +208,45 @@ function Study({ owner, onLab }: { owner: string; onLab: (id: string) => void })
   useEffect(() => {
     if (!ready || owner !== scope()) return
     try {
-      if (accepted) localStorage.setItem(key, JSON.stringify(state))
-      else localStorage.removeItem(key)
+      if (accepted) {
+        localStorage.setItem(key, JSON.stringify(state))
+        seen.current = true
+      } else if (seen.current) {
+        localStorage.removeItem(key)
+        seen.current = false
+      }
     } catch {
       warn('本机存储不可用，进度变更可能无法保存。')
     }
   }, [state, accepted, key, ready, owner])
   function change(p: Partial<Progress>) {
     if (owner !== scope()) return
-    update({ ...state, [lesson.id]: { ...progress, ...p } })
+    update(prev => ({ ...prev, [lesson.id]: { ...(prev[lesson.id] || blank()), ...p } }))
   }
   function go(next: number) {
     stop()
     pick(null)
     change({ step: next })
+  }
+  function report() {
+    if (owner !== scope()) return
+    const text = [
+      lesson.title,
+      lesson.task,
+      '实验观察：' + progress.observation,
+      '我的结论：' + progress.conclusion,
+      '当次检测：' + passed + '/2',
+      '隔日复测：' + (progress.reviewed ? '已答对' : due ? '待完成' : '未完成'),
+      '这是个人学习记录，不代表正式掌握度。',
+    ].join('\r\n')
+    const url = URL.createObjectURL(
+      new Blob(['\ufeff' + text], { type: 'text/plain;charset=utf-8' })
+    )
+    const link = document.createElement('a')
+    link.href = url
+    link.download = lesson.tag + '实验报告.txt'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
   }
   function speak() {
     stop()
@@ -195,7 +282,9 @@ function Study({ owner, onLab }: { owner: string; onLab: (id: string) => void })
             onChange={e => {
               if (
                 !e.target.checked &&
-                !window.confirm('停止保存并移除当前档案的本机微课进度和收藏？')
+                !window.confirm(
+                  '停止保存并移除当前档案的本机微课进度、收藏和实验报告？已导出的文件不受影响。'
+                )
               )
                 return
               consent(e.target.checked)
@@ -204,6 +293,9 @@ function Study({ owner, onLab }: { owner: string; onLab: (id: string) => void })
           在本机记住进度和收藏
         </label>
       </div>
+      <p className="mt-1 text-sm">
+        开启后也会保存实验报告和复测时间。记录仅保存在当前设备，公共电脑建议保持关闭。
+      </p>
       <div className="my-3 flex flex-wrap items-center gap-2">
         <input
           type="search"
@@ -235,13 +327,19 @@ function Study({ owner, onLab }: { owner: string; onLab: (id: string) => void })
                 onClick={() => {
                   stop()
                   pick(null)
+                  setReviewAnswer(null)
                   select(i)
                 }}
               >
                 <span className="block text-xs">
+                  {state[item.id]?.due &&
+                  (state[item.id]?.due || 0) <= now &&
+                  !state[item.id]?.reviewed
+                    ? '待复测 · '
+                    : ''}
                   {item.grade} · {item.tag} ·{' '}
                   {state[item.id]?.passed === 2
-                    ? '已复测'
+                    ? '已完成当次检测'
                     : state[item.id]?.step
                       ? '继续学习'
                       : '开始学习'}{' '}
@@ -257,106 +355,201 @@ function Study({ owner, onLab }: { owner: string; onLab: (id: string) => void })
           没有匹配项。请更换关键词或查看全部。
         </p>
       )}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">
-          {lesson.tag} · {step + 1}/5　{steps[step]}
-        </h3>
-        <button
-          className="lt-link"
-          aria-pressed={progress.saved}
-          onClick={() => change({ saved: !progress.saved })}
-        >
-          {progress.saved ? '取消收藏' : '收藏微课'}
-        </button>
-      </div>
-      <progress
-        className="my-2 w-full accent-teal-700"
-        value={step + 1}
-        max={5}
-        aria-label="微课步骤"
-      />
-      <div className="min-h-28 py-2 leading-7">
-        {step === 0 && (
-          <>
-            <strong>{lesson.cue}</strong>
-            <p>{lesson.idea}</p>
-          </>
-        )}
-        {step === 1 && (
-          <>
-            <p>{lesson.example}</p>
-            <button className="lt-link mr-4" onClick={speak}>
-              朗读讲解
+      {matches(lesson) ? (
+        <>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold">
+              {lesson.tag} · {step + 1}/5　{steps[step]}
+            </h3>
+            <button
+              className="lt-link"
+              aria-pressed={progress.saved}
+              onClick={() => change({ saved: !progress.saved })}
+            >
+              {progress.saved ? '取消收藏' : '收藏微课'}
             </button>
-            <button className="lt-link" onClick={stop}>
-              停止朗读
-            </button>
-          </>
-        )}
-        {step === 2 && (
-          <>
-            <p>{lesson.task}</p>
-            <button className="lt-btn lt-btn-soft mt-2" onClick={() => onLab(lesson.id)}>
-              打开对应实验
-            </button>
-            <p className="text-sm">观察后回到上方，继续检测。切换实验会重置当前读数。</p>
-          </>
-        )}
-        {quiz && (
-          <>
-            <p>{quiz[0]}</p>
-            <div className="my-3 flex flex-wrap gap-2">
-              {choices.map(i => (
-                <button
-                  key={i}
-                  className="lt-btn lt-btn-soft"
-                  aria-pressed={answer === i}
-                  disabled={answer === 1}
-                  onClick={() => {
-                    pick(i)
-                    if (i === 1) change({ passed: Math.max(passed, step - 2) })
-                  }}
-                >
-                  {quiz[i]}
+          </div>
+          <progress
+            className="my-3 h-2 w-full overflow-hidden rounded-full accent-teal-700"
+            value={step + 1}
+            max={5}
+            aria-label="微课步骤"
+          />
+          <div className="min-h-28 py-2 leading-7">
+            {step === 0 && (
+              <>
+                <strong>{lesson.cue}</strong>
+                <p>{lesson.idea}</p>
+              </>
+            )}
+            {step === 1 && (
+              <>
+                <p>{lesson.example}</p>
+                <button className="lt-link mr-4" onClick={speak}>
+                  朗读讲解
                 </button>
-              ))}
-            </div>
-            <p role="status">
-              {answer === null
-                ? '请先独立选择答案。'
-                : answer === 1
-                  ? '正确！' + quiz[4]
-                  : '再想一想。' + lesson.idea}
-            </p>
-          </>
-        )}
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        {step > 0 && (
-          <button className="lt-link" onClick={() => go(step - 1)}>
-            上一步
-          </button>
-        )}
-        {step < 4 ? (
-          <button
-            className="lt-btn lt-btn-primary"
-            disabled={step === 3 && answer !== 1}
-            onClick={() => go(step + 1)}
-          >
-            {steps[step + 1]}
-          </button>
-        ) : (
-          <button className="lt-btn lt-btn-soft" onClick={() => go(0)}>
-            重新学习
-          </button>
-        )}
-        <Link href={'/tutor/kp/' + lesson.id} className="lt-link">
-          查看知识卡
-        </Link>
-      </div>
-      {passed > 0 && (
-        <p className="mt-3 text-sm">检测记录 · {passed}/2 题已答对，仅供自查，不计入掌握度。</p>
-      )}
+                <button className="lt-link" onClick={stop}>
+                  停止朗读
+                </button>
+              </>
+            )}
+            {step === 2 && (
+              <>
+                <p>{lesson.task}</p>
+                <button className="lt-btn lt-btn-soft mt-2" onClick={() => onLab(lesson.id)}>
+                  打开对应实验
+                </button>
+                <p className="text-sm">观察后回到上方，继续检测。切换实验会重置当前读数。</p>
+              </>
+            )}
+            {quiz && (
+              <>
+                <p>{quiz[0]}</p>
+                <div className="my-3 flex flex-wrap gap-2">
+                  {choices.map(i => (
+                    <button
+                      key={i}
+                      className="lt-btn lt-btn-soft"
+                      aria-pressed={answer === i}
+                      disabled={answer === 1}
+                      onClick={() => {
+                        pick(i)
+                        if (i === 1)
+                          change({
+                            passed: Math.max(passed, step - 2),
+                            ...(step === 4 && !progress.due ? { due: Date.now() + day } : {}),
+                          })
+                      }}
+                    >
+                      {quiz[i]}
+                    </button>
+                  ))}
+                </div>
+                <p role="status">
+                  {answer === null
+                    ? '请先独立选择答案。'
+                    : answer === 1
+                      ? '正确！' + quiz[4]
+                      : '再想一想。' + lesson.idea}
+                </p>
+              </>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {step > 0 && (
+              <button className="lt-link" onClick={() => go(step - 1)}>
+                上一步
+              </button>
+            )}
+            {step < 4 ? (
+              <button
+                className="lt-btn lt-btn-primary"
+                disabled={step === 3 && answer !== 1}
+                onClick={() => go(step + 1)}
+              >
+                {steps[step + 1]}
+              </button>
+            ) : (
+              <button className="lt-btn lt-btn-soft" onClick={() => go(0)}>
+                重新学习
+              </button>
+            )}
+            <Link href={'/tutor/kp/' + lesson.id} className="lt-link">
+              查看知识卡
+            </Link>
+          </div>
+          {(step >= 2 || progress.observation || progress.conclusion) && (
+            <details
+              key={lesson.id}
+              open={step === 2}
+              className="my-4 rounded-xl border border-slate-300 p-4"
+            >
+              <summary className="cursor-pointer font-semibold">
+                {lesson.tag}实验报告 ·{' '}
+                {progress.observation?.trim() && progress.conclusion?.trim() ? '已填写' : '待填写'}
+              </summary>
+              <p className="my-2 text-sm">
+                {accepted
+                  ? '随本机学习进度保存。'
+                  : '当前只在本页保留。离开前可导出，或开启本机保存。'}
+                请勿填写个人信息。
+              </p>
+              <label className="block">
+                实验观察
+                <textarea
+                  className="my-2 block w-full rounded-lg border p-2"
+                  maxLength={400}
+                  rows={2}
+                  placeholder="记录改变的条件和前后两次读数或现象"
+                  value={progress.observation || ''}
+                  onChange={e => change({ observation: e.target.value })}
+                />
+              </label>
+              <label className="block">
+                我的结论
+                <textarea
+                  className="my-2 block w-full rounded-lg border p-2"
+                  maxLength={400}
+                  rows={2}
+                  placeholder="用自己的话解释原因"
+                  value={progress.conclusion || ''}
+                  onChange={e => change({ conclusion: e.target.value })}
+                />
+              </label>
+              <button
+                className="lt-btn lt-btn-soft"
+                disabled={!progress.observation?.trim() || !progress.conclusion?.trim()}
+                onClick={report}
+              >
+                导出实验报告
+              </button>
+            </details>
+          )}
+          {passed === 2 && (
+            <section aria-label="隔日复测" className="my-3 rounded-xl bg-teal-50 p-4 text-teal-950">
+              <h4 className="font-semibold">隔日复测</h4>
+              {progress.reviewed ? (
+                <p role="status">复测已答对。{later[4]}</p>
+              ) : due ? (
+                <>
+                  <p>{later[0]}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {[1, 2, 3].map(i => (
+                      <button
+                        key={i}
+                        className="lt-btn lt-btn-soft"
+                        aria-pressed={reviewAnswer === i}
+                        onClick={() => {
+                          setReviewAnswer(i)
+                          if (i === correct[selected]) change({ reviewed: Date.now() })
+                        }}
+                      >
+                        {later[i]}
+                      </button>
+                    ))}
+                  </div>
+                  {reviewAnswer !== null && <p role="status">再想一想。{lesson.idea}</p>}
+                </>
+              ) : progress.due ? (
+                <p>
+                  {accepted
+                    ? '下次复测时间：' + new Date(progress.due).toLocaleString('zh-CN')
+                    : '开启本机保存，明天可回来做一道新题。'}
+                </p>
+              ) : (
+                <button className="lt-link" onClick={() => change({ due: Date.now() + day })}>
+                  安排 24 小时后复测
+                </button>
+              )}
+            </section>
+          )}
+          {passed > 0 && (
+            <p className="mt-3 text-sm">检测记录 · {passed}/2 题已答对，仅供自查，不计入掌握度。</p>
+          )}
+        </>
+      ) : lessons.some(matches) ? (
+        <p className="mt-3">请选择一节匹配的微课。</p>
+      ) : null}
       {warning && <p role="alert">{warning}</p>}
     </section>
   )
