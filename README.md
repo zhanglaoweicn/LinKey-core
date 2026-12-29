@@ -1,3 +1,7 @@
+# LinKey 教学内核
+
+本仓库提供 [LinKey 桌面端](https://github.com/zhanglaoweicn/LinKey) 使用的内核。普通用户可[下载 Windows 完整包](https://github.com/zhanglaoweicn/linkey-release/releases/latest)。开发者请按桌面端 vendor-revision.json 指定的提交检出本仓库。下文保留上游 DeepTutor 的项目说明和致谢，上游的安装方式、版本与许可说明仅针对其自身项目。
+
 > **LinKey 0.3.105** · [自有代码 AGPL-3.0-only 与上游许可说明](DISTRIBUTION.md)
 
 <div align="center">

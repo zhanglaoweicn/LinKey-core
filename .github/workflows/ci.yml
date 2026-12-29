@@ -1,0 +1,28 @@
+name: Kernel source checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m compileall -q deeptutor/agents/video_lesson
+      - name: Check packaged player and dependencies
+        working-directory: deeptutor/agents/video_lesson/remotion
+        run: |
+          test -s linkey-player.tsx
+          node --check build.mjs
+          node --check externalize.mjs
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          packages = json.loads(Path("package-lock.json").read_text())["packages"]
+          assert not any("/node_modules/remotion" in "/" + k or "/node_modules/@remotion/" in "/" + k for k in packages)
+          assert json.loads(Path("package.json").read_text())["dependencies"] == packages[""]["dependencies"]
+          PY
