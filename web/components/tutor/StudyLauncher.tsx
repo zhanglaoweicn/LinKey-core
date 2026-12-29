@@ -216,7 +216,7 @@ export default function StudyLauncher({video, configured, newcomer = false, hero
     {selecting&&image&&<SelectProblem imageDataUrl={image} onClose={()=>select(false)} preferred={{id:current.id,title:current.title,note:question.trim()}}/>}
     {configured !== true && <div className="lk-model" style={{flexWrap:"wrap"}} role="status">
       <KeyRound size={16}/><span>{configured === null ? "暂时无法确认 AI 连接。可以先做离线实验。" : "讲题和识图需要连接 AI，可以请家长帮忙设置。"}</span>
-      <Link href="/tutor/offline">直接做离线实验</Link>
+      <Link href="/tutor/offline">直接做离线实验 · 学微课</Link>
       <Link href="/tutor/settings">设置 AI 连接 <ArrowRight size={14}/></Link>
     </div>}
   </section>;

@@ -18,6 +18,7 @@ it("scopes built-in lessons to the current card and closes on a profile change",
  const frame=await screen.findByTitle("杠杆平衡");
  expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
  expect(frame.getAttribute("srcdoc")).toContain("平衡");
+ ctx.fetch.mockResolvedValueOnce({ok:true,json:async()=>({items})});
  ctx.child="B";
  await waitFor(()=>expect(screen.queryByTitle("杠杆平衡")).toBeNull());
 });

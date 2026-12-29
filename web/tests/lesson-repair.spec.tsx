@@ -32,7 +32,7 @@ it("limits repairs to local lessons and requires consent for voice",async()=>{
  expect(cancelDelete).toHaveBeenCalledOnce();
  cancelDelete.mockRestore();
  expect(screen.getByText("导出修订版 MP4")).toBeTruthy();
- fireEvent.click(screen.getByRole("checkbox"));
+ fireEvent.click(screen.getByRole("checkbox", { name: "与原版并排对比" }));
  expect(screen.getByTitle("原版对照")).toBeTruthy();
  expect(screen.getByText("另存完整 HTML 课件").getAttribute("href")).toBe("blob:copy");
  vi.mocked(apiFetch).mockImplementationOnce((_url,opts)=>new Promise((_resolve,reject)=>{

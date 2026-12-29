@@ -74,6 +74,33 @@ def verify_variant_choice(variant: dict[str, Any]) -> bool | None:
     return chosen <= options
 
 
+def offline_equations(mistake: Mistake, count: int) -> list[dict[str, Any]]:
+    """Only substitute a verified exercise for an unambiguous integer equation."""
+    if mistake.subject != "math":
+        return []
+    question = re.sub(r"\s+", "", mistake.question_text)
+    match = re.fullmatch(
+        r"(?:(?:求解|解)?方程[:：]?)?([1-9][0-9]?)?[xX]([+-])([0-9]{1,3})[=＝](-?[0-9]{1,4})[。？?]?",
+        question,
+    )
+    if not match:
+        return []
+    coefficient = int(match[1] or "1")
+    shift = int(match[2] + match[3])
+    result = []
+    for root in range(2, 6):
+        right = coefficient * root + shift
+        if right == int(match[4]):
+            continue
+        result.append({
+            "text": f"解方程：{coefficient if coefficient != 1 else ''}x{shift:+d} = {right}",
+            "answer": str(root), "difficulty": "same",
+            "explanation": f"等式两边同时减去 ({shift})，再除以 {coefficient}，得到 x = {root}。",
+            "needs_diagram": False, "diagram_hint": "", "source": "offline_equation",
+        })
+    return result[:max(0, min(count, 3))]
+
+
 async def generate_variants(
     store: MistakeStore,
     mistake: Mistake,
@@ -105,7 +132,16 @@ async def generate_variants(
     payload = mistake.model_dump(mode="json")
     if prepared.block:
         payload["_teaching_context"] = prepared.block
-    raw = await agent.process(payload, count=count)
+    try:
+        raw = await agent.process(payload, count=count)
+    except ValueError as exc:
+        if "Model not configured" not in str(exc):
+            raise
+        # Keep local practice separate from generated content and its citations.
+        local = offline_equations(mistake, count)
+        if not local:
+            raise
+        return local
 
     verified: list[dict[str, Any]] = []
     for v in raw:

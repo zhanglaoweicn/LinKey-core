@@ -7030,7 +7030,12 @@ async def mistake_variants(mistake_id: str, payload: dict | None = None) -> dict
             count=int(p.get("count") or 3),
             regenerate=bool(p.get("regenerate")),
         )
-    except Exception:  # noqa: BLE001 — 模型/网络异常返回可读错误，不抛 500
+    except Exception as cause:  # noqa: BLE001 — 模型/网络异常返回可读错误，不抛 500
+        if isinstance(cause, ValueError) and "Model not configured" in str(cause):
+            return {
+                "ok": False, "mistake_id": mistake_id, "variants": [],
+                "error": "这道题需要 AI 生成变式。请在设置中启用语言模型，或先重做原题、学习离线微课。",
+            }
         logger.warning("variant generation failed", exc_info=True)
         return {
             "ok": False,

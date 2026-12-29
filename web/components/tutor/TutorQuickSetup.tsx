@@ -159,7 +159,7 @@ export default function TutorQuickSetup({
       ) : null}
 
       <p className="mt-3 text-xs text-[var(--lt-muted)]">在线读题、讲解和配音可能消耗套餐额度。请遮住试卷上的姓名、学校与学号。</p>
-      {!configured && <Link href="/tutor/offline" className="lt-link mt-2 inline-block">暂不配置，先体验离线实验</Link>}
+      {!configured && <Link href="/tutor/offline" className="lt-link mt-2 inline-block">暂不配置，先体验离线实验与微课</Link>}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--lt-line)] pt-3 text-[11.5px]">
         <Link
           href="/tutor/settings/help"

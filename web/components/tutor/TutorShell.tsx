@@ -101,7 +101,7 @@ const NAV_GROUPS: Array<{
       { href: "/tutor/knowledge-lessons", label: "Micro lessons", icon: Clapperboard, tone: "#c79be8" },
       { href: "/tutor/courseware", label: "Problem lessons", icon: Clapperboard, tone: "#c79be8" },
       { href: "/tutor/experiments", label: "Do experiments", icon: FlaskConical, tone: "#e5a53a" },
-      { href: "/tutor/offline", label: "离线实验室", icon: FlaskConical, tone: "#078779" },
+      { href: "/tutor/offline", label: "微课与实验", icon: FlaskConical, tone: "#078779" },
       { href: "/tutor/writing", label: "Writing", icon: PenLine, tone: "#e5839f" },
   ] },
   { key: "resources", title: "我的资料", items: [
@@ -126,7 +126,7 @@ const TITLES: Array<[string, string]> = [
   ["/tutor/materials", "Material shelf"],
   ["/tutor/knowledge", "教材库"],
   ["/tutor/material-links", "资料与学情"],
-  ["/tutor/offline", "离线实验室"],
+  ["/tutor/offline", "微课与实验"],
   ["/tutor/knowledge-map", "知识地图"],
   ["/tutor/knowledge-lessons", "Micro lessons"],
   ["/tutor/kp", "Knowledge point"],
