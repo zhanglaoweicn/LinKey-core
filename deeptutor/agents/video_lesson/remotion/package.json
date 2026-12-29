@@ -1,0 +1,13 @@
+{
+  "name": "deeptutor-video-lesson-runtime",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "quickjs-emscripten": "0.32.0",
+    "web-streams-polyfill": "4.3.0",
+    "fast-text-encoding": "1.0.6"
+  }
+}

@@ -1,0 +1,25 @@
+import {it,expect,vi,afterEach} from "vitest";
+import {act,fireEvent,render,screen,cleanup} from "@testing-library/react";
+import StudyLauncher from "@/components/tutor/StudyLauncher";
+const api=vi.hoisted(()=>({normalize:vi.fn(),send:vi.fn(),prefetch:vi.fn()}));
+vi.mock("@/lib/tutor-image",()=>({normalizeImage:api.normalize}));
+vi.mock("@/lib/solve-modes",()=>({startSolveInChat:api.send}));
+vi.mock("next/navigation",()=>({useRouter:()=>({prefetch:api.prefetch})}));
+vi.mock("@/components/chat/home/PastedImageSolveDialog",()=>({default:()=>null}));
+afterEach(()=>{cleanup();vi.restoreAllMocks();vi.clearAllMocks()});
+it("shows a disposable local image and only hands off normalized bytes",async()=>{
+ const revoke=vi.fn();
+ Object.assign(URL,{createObjectURL:()=>"blob:local",revokeObjectURL:revoke});
+ let finish!:(x:string)=>void;
+ api.normalize.mockReturnValue(new Promise<string>(resolve=>{finish=resolve}));
+ render(<StudyLauncher configured video/>);
+ fireEvent.change(screen.getByLabelText("选择题目文件"),{target:{files:[new File(["abc"],"a.jpg",{type:"image/jpeg"})]}});
+ expect(screen.getByAltText("正在处理的本地预览").getAttribute("src")).toBe("blob:local");
+ fireEvent.click(screen.getByText("开始讲解"));
+ expect(api.send).not.toHaveBeenCalled();
+ await act(async()=>finish("data:image/jpeg;base64,YQ=="));
+ expect(revoke).toHaveBeenCalledWith("blob:local");
+ expect(api.prefetch).toHaveBeenCalledWith("/tutor/chat");
+ fireEvent.click(screen.getByText("开始讲解"));
+ expect(api.send).toHaveBeenCalledWith(expect.objectContaining({imageDataUrl:"data:image/jpeg;base64,YQ=="}),expect.any(Function));
+});

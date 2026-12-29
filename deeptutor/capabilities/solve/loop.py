@@ -1,0 +1,92 @@
+"""Deep Solve loop-capability hooks.
+
+Solve runs as the chat agent loop with a deterministic spine: a committed plan,
+a per-step done gate, and a bounded replan (the SolveSession + three owned
+tools), while the actual problem-solving happens at the loop's exit using the
+shared built-in tools. Active only when the turn is marked ``solve_mode`` by
+:class:`deeptutor.capabilities.solve.capability.DeepSolveCapability`.
+"""
+
+from __future__ import annotations
+
+from importlib import resources
+from typing import Any
+
+from deeptutor.capabilities.protocol import PromptBlock
+from deeptutor.capabilities.solve.session import DEFAULT_MAX_REPLANS, get_session
+from deeptutor.capabilities.solve.tools import SOLVE_TOOL_NAMES
+from deeptutor.core.context import UnifiedContext
+from deeptutor.services.prompt.lookup import prompt_text as _prompt_text
+
+
+class SolveLoopCapability:
+    """Turn-scoped integration for deep problem solving.
+
+    Reuses the full chat tool surface — every built-in, with the user's
+    composer toggles respected (web_search / reason / geogebra_analysis mount
+    iff the user enabled them, exactly as in chat) — and adds the solve spine
+    (plan / finish-step / replan) on top.
+    """
+
+    name = "solve"
+    owned_tools = SOLVE_TOOL_NAMES
+
+    def is_active(self, context: UnifiedContext) -> bool:
+        return bool(context.metadata.get("solve_mode"))
+
+    def system_block(
+        self,
+        context: UnifiedContext,
+        *,
+        language: str,
+        prompts: dict[str, Any],
+    ) -> PromptBlock | None:
+        if not self.is_active(context):
+            return None
+        override = _prompt_text(prompts, ("solve", "system"))
+        if override:
+            content = override
+        else:
+            # 2026-11-27：这一轮一个工具都没开（拍题讲解默认就是这种）时用
+            # 轻量提示词。完整版要求先 solve_plan、逐步用 geogebra/exec 验证，
+            # 会让学生等 5-9 分钟；轻量版直接"答案 + 3-5 步推导"，一轮收尾。
+            content = _load_system_prompt(language, lean=not context.enabled_tools)
+        return PromptBlock("deep_solve", content)
+
+    def augment_kwargs(
+        self,
+        tool_name: str,
+        kwargs: dict[str, Any],
+        context: UnifiedContext,
+    ) -> dict[str, Any]:
+        if self.is_active(context) and tool_name in SOLVE_TOOL_NAMES:
+            session_id = str(context.metadata.get("solve_session_id") or "").strip()
+            # Seed the replan budget from the solve settings (the solve
+            # capability forwards ``max_replans`` into metadata); never the model.
+            session = get_session(session_id)
+            try:
+                session.max_replans = int(
+                    context.metadata.get("solve_max_replans", DEFAULT_MAX_REPLANS)
+                )
+            except (TypeError, ValueError):
+                session.max_replans = DEFAULT_MAX_REPLANS
+            updated = dict(kwargs)
+            updated["_solve_session_id"] = session_id
+            return updated
+        return kwargs
+
+    def pre_loop_seed(self, context: UnifiedContext) -> str:
+        _ = context
+        return ""
+
+
+def _load_system_prompt(language: str, *, lean: bool = False) -> str:
+    lang = "zh" if language.lower().startswith("zh") else "en"
+    name = "system_lean.md" if lean else "system.md"
+    prompt = resources.files(__package__).joinpath("prompts", lang, name)
+    if lean and not prompt.is_file():
+        prompt = resources.files(__package__).joinpath("prompts", lang, "system.md")
+    return prompt.read_text(encoding="utf-8").strip()
+
+
+__all__ = ["SolveLoopCapability"]

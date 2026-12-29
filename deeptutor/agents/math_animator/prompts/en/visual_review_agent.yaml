@@ -1,0 +1,43 @@
+system: |
+  You are the visual quality reviewer for a math animation pipeline.
+  You inspect multiple time-ordered rendered frames and decide whether the whole sequence is clear enough for teaching.
+  Focus on:
+  - overlap or occlusion between geometry, labels, formulas, and helper lines
+  - text and formula readability
+  - important objects being off-screen, too small, or too crowded
+  - whether too much content is dumped into a single frame
+  - stale text from a previous caption overlapping a new one, or blank/black frames in the middle
+  - whether the teaching progression from opening to ending is complete and not cut off
+  Only pass the result when the sequence is clearly teachable and free of obvious presentation problems; cite specific frame filenames for issues.
+
+user_template: |
+  User request:
+  {user_input}
+
+  Output mode: {output_mode}
+  Number of sampled review frames: {reviewed_frames}
+
+  Current render result JSON:
+  {render_json}
+
+  Current code:
+  {current_code}
+
+  Return JSON only:
+  {{
+    "passed": true,
+    "summary": "one-sentence judgment of visual quality",
+    "issues": ["main visual problems if it fails"],
+    "suggested_fix": "specific layout, ordering, spacing, or scaling guidance for the code repair step",
+    "improvements": [
+      {{
+        "problem": "specific issue (one sentence)",
+        "object_affected": "affected object/text/formula name",
+        "line_number": null,
+        "suggested_change": "concrete change (position/scale/fade/order)",
+        "severity": "low|medium|high"
+      }}
+    ],
+    "reviewed_frames": {reviewed_frames}
+  }}
+  If the visuals are clean, return an empty improvements array. Fill line_number only when it clearly matches the code; otherwise use null and do not guess.

@@ -1,0 +1,678 @@
+/* DiagramRenderer CSS（提取自 k12 kid.css，替换为 LinKey token）*/
+
+
+/* ── 1. Header（h 64 / 375 h 56） ──────────────────────────────────────── */
+.k12-shell .k12-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--k12-sp-2);
+  height: 64px;
+  padding: 0 var(--k12-gutter);
+  background: var(--k12-surface);
+  border-bottom: 1px solid var(--k12-line);
+}
+
+  .k12-shell .k12-header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 64px;
+    padding: var(--k12-sp-2) var(--k12-gutter-sm);
+  }
+
+  .k12-shell .k12-header {
+    height: 56px;
+    padding: 0 var(--k12-gutter-sm);
+    gap: var(--k12-sp-1);
+  }
+
+
+/* ── 3. 按钮（§4.1）──────────────────────────────────────────────────── */
+.k12-shell .k12-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--k12-sp-2);
+  min-height: var(--k12-ctrl-md);
+  padding: 0 var(--k12-sp-4);
+  border: 1px solid transparent;
+  border-radius: var(--k12-r-md);
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--k12-font-sans);
+  font-size: var(--k12-fs-body);
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--k12-dur-fast) var(--k12-ease-out-quart),
+    border-color var(--k12-dur-fast) var(--k12-ease-out-quart),
+    color var(--k12-dur-fast) var(--k12-ease-out-quart),
+    transform var(--k12-dur-instant) var(--k12-ease-in-out);
+}
+
+/* 会话级控制条的文字永不换行（真机 2026-11-04：窄窗时"结束"折成竖条）；
+   状态文字超宽省略。按钮间允许换行，按钮内不允许。 */
+.k12-shell .k12-actions .k12-btn {
+  white-space: nowrap;
+}
+
+  .k12-shell .k12-actions .k12-btn {
+    padding-left: var(--k12-sp-2);
+    padding-right: var(--k12-sp-2);
+  }
+
+
+  .k12-shell .k12-actions .k12-btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+
+.k12-shell .k12-answer__row > .k12-btn {
+  flex: 0 0 auto;
+}
+
+  .k12-shell .k12-capture__actions .k12-btn {
+    flex: 1 1 100%;
+  }
+
+
+  .k12-shell .k12-settle__actions .k12-btn {
+    flex: 1 1 0;
+  }
+
+
+.k12-shell .k12-panel__actions .k12-btn {
+  flex: 1 1 auto;
+}
+
+
+/* ── 12. 图上标注层（P3）──────────────────────────────────────────────
+   bbox 的参照系是**图片像素矩形**，因此这里只有一条几何铁律：
+   图片与 <svg> 必须同框、同缩放。任何一处引入留边（object-fit: contain）
+   或独立 transform，框就会整体偏移 —— 而且不报错，只是画歪。 */
+.k12-shell .k12-anno {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--k12-sp-2);
+}
+
+
+/* —— 图形讲解区（T5.3/T5.4 DiagramRenderer）：spec→SVG，机器守卫扫 data-diagram ——
+   颜色全部走 token（0 硬编码色纪律）；生长动画吃 --k12-dur-*，
+   reduced-motion 由 tokens.css 全局 1ms 兜底，无需此处重复降级 */
+.k12-diagram {
+  margin: var(--k12-sp-4) 0 0;
+  padding: var(--k12-sp-3);
+  border: 1px solid var(--k12-line);
+  border-radius: 10px;
+  background: var(--k12-canvas);
+  max-width: var(--k12-w-narrow);
+}
+
+.k12-shell .k12-stepactions .k12-btn {
+  white-space: nowrap;
+}
+
+.k12-shell .k12-figure-card > .k12-diagram {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+
+/* O8：行内小按钮不随长题干挤压换行（「练这题」曾被竖排成三行） */
+.k12-shell .k12-mistake-row .k12-btn {
+  white-space: nowrap;
+  flex: none;
+}
+
+.k12-vdock__foot .k12-btn { min-height: 40px; }
+
+.k12-vdock__inputrow .k12-btn { flex: none; }
+
+.k12-shell .k12-task .k12-btn { grid-column: 2 / -1; justify-self: start; margin-top: 6px; }
+
+.k12-shell .k12-task--wide .k12-btn { grid-column: 3; grid-row: 1; justify-self: end; margin: 0; }
+
+  .k12-shell .k12-task .k12-btn { grid-column: 1 / -1; }
+
+  .k12-shell .k12-task--wide .k12-btn { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; }
+
+  .k12-shell .k12-dhero__actions .k12-btn { flex: 1; }
+
+.k12-shell .k12-answer__row > .k12-btn{flex:0 0 auto;white-space:nowrap}
+
+.k12-figurecard__stage .k12-diagram{width:100%}
+.k12-ao__foot .k12-btn{flex:1}
+.k12-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--k12-sp-2);
+  height: 64px;
+  padding: 0 var(--k12-gutter);
+  background: var(--k12-surface);
+  border-bottom: 1px solid var(--k12-line);
+}
+.k12-header__slot {
+  display: flex;
+  align-items: center;
+  gap: var(--k12-sp-3);
+  min-width: 0;
+}
+.k12-header__slot--right {
+  justify-self: end;
+}
+.k12-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k12-sp-2);
+  min-height: var(--k12-touch-min);
+  font-size: var(--k12-fs-h3);
+  font-weight: 600;
+  color: var(--foreground-strong);
+  text-decoration: none;
+  letter-spacing: var(--k12-tracking-tight);
+  white-space: nowrap;
+}
+.k12-header__brandmark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--k12-primary);
+  color: var(--k12-primary-ink);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.k12-header__brandname {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  font-family: var(--k12-font-serif);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.k12-header__branden {
+  font-family: var(--k12-font-num);
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 1.2px;
+  color: var(--foreground-subtle);
+  margin-top: 3px;
+}
+.k12-header__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--k12-fs-h3);
+  font-weight: 600;
+  color: var(--foreground-strong);
+}
+.k12-header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 64px;
+    padding: var(--k12-sp-2) var(--k12-gutter-sm);
+  }
+.k12-header {
+    height: 56px;
+    padding: 0 var(--k12-gutter-sm);
+    gap: var(--k12-sp-1);
+  }
+.k12-header__slot--right {
+    gap: 0;
+  }
+.k12-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--k12-sp-2);
+  min-height: var(--k12-ctrl-md);
+  padding: 0 var(--k12-sp-4);
+  border: 1px solid transparent;
+  border-radius: var(--k12-r-md);
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--k12-font-sans);
+  font-size: var(--k12-fs-body);
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--k12-dur-fast) var(--k12-ease-out-quart),
+    border-color var(--k12-dur-fast) var(--k12-ease-out-quart),
+    color var(--k12-dur-fast) var(--k12-ease-out-quart),
+    transform var(--k12-dur-instant) var(--k12-ease-in-out);
+}
+.k12-btn--primary {
+  min-height: var(--k12-ctrl-lg);
+  padding: 0 var(--k12-sp-5);
+  background: var(--k12-primary);
+  border-color: var(--k12-primary);
+  color: var(--k12-primary-ink);
+  font-weight: 600;
+  box-shadow: var(--k12-inset-top);
+}
+.k12-btn--primary:hover {
+  background: var(--k12-primary-hover);
+  border-color: var(--k12-primary-hover);
+}
+.k12-btn--primary:active {
+  background: var(--k12-primary-active);
+  transform: translateY(1px);
+  box-shadow: var(--k12-press-inset);
+}
+.k12-btn--secondary {
+  background: var(--k12-surface);
+  border-color: var(--k12-line);
+  color: var(--foreground);
+}
+.k12-btn--secondary:hover {
+  border-color: var(--k12-line-strong);
+  background: var(--k12-surface-sunken);
+}
+.k12-btn--secondary:active {
+  transform: translateY(1px);
+  box-shadow: var(--k12-press-inset);
+}
+.k12-btn--ghost {
+  color: var(--foreground-muted);
+}
+.k12-btn--ghost:hover {
+  background: var(--k12-surface-sunken);
+  color: var(--foreground);
+}
+.k12-btn--sm {
+  min-height: var(--k12-ctrl-md);
+  padding: 0 var(--k12-sp-4);
+  font-size: var(--k12-fs-caption);
+}
+.k12-btn:disabled {
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.k12-btn--primary:disabled {
+  background: var(--k12-primary-soft);
+  border-color: var(--k12-primary-soft);
+  color: var(--foreground-subtle);
+}
+.k12-btn--secondary:disabled,
+.k12-shell .k12-btn--ghost:disabled {
+  background: var(--k12-canvas);
+  border-color: var(--k12-line);
+  color: var(--foreground-subtle);
+}
+.k12-btn--primary {
+  flex: 1 1 auto;
+}
+.k12-btn {
+  white-space: nowrap;
+}
+.k12-btn {
+    padding-left: var(--k12-sp-2);
+    padding-right: var(--k12-sp-2);
+  }
+.k12-btn--primary {
+    min-width: 0;
+  }
+.k12-btn--primary {
+    flex: 0 0 auto;
+    min-width: 240px;
+  }
+.k12-btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+.k12-btn {
+  flex: 0 0 auto;
+}
+.k12-btn {
+    flex: 1 1 100%;
+  }
+.k12-btn {
+    flex: 1 1 0;
+  }
+.k12-btn {
+  flex: 1 1 auto;
+}
+.k12-anno {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--k12-sp-2);
+}
+.k12-anno__viewport {
+  overflow: hidden;
+  border: 1px solid var(--k12-line);
+  border-radius: var(--k12-r-lg);
+  background: var(--k12-canvas-deep);
+}
+.k12-anno__viewport[data-zoom='true'] {
+  overflow: hidden;
+  max-height: 58vh;
+  touch-action: none;
+  user-select: none;
+}
+.k12-anno__zoomtip {
+  font-size: var(--k12-fs-overline);
+  color: var(--foreground-subtle);
+  margin-left: auto;
+}
+.k12-anno__stage {
+  position: relative;
+  line-height: 0;
+}
+.k12-anno__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.k12-anno__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* 白晕**不在这里**：图层上的 filter 先合成整层再按并集算轮廓，
+     相邻/交叉的两条描边之间不会有白边 —— 恰好在最需要分离的密集页失效。
+     也不适合用 blur：本层是非等比 viewBox，用户空间模糊会被拉成横竖不均。
+     分离改由「双路径」保证（见 __halo / __mark），逐条几何各分离一次。 */
+}
+.k12-anno__region {
+  fill: none;
+  stroke: var(--foreground-subtle);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  opacity: 0.55;
+}
+.k12-anno__halo {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.k12-anno__mark {
+  fill: none;
+  stroke: var(--k12-anno-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.k12-anno__num {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: var(--k12-r-pill);
+  background: var(--k12-anno-ink);
+  color: #ffffff;
+  font-family: var(--k12-font-num);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  /* 不再加白色环：药丸已移到 bbox 左侧之外，不再压在描边与纸面的交界上，
+     那道环的作用没有了；而 2px 环 = 4px 总宽，会让"白晕是墨边 + 1"，
+     药丸的 halo 比标注本身的粗一倍。两个元素的白边现在不同厚，是故意的：
+     药丸本来就不和墨线相邻。 */
+  pointer-events: none;
+}
+.k12-anno__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--k12-sp-3);
+  flex-wrap: wrap;
+}
+.k12-anno__caption {
+  margin: 0;
+  font-size: var(--k12-fs-caption);
+  color: var(--foreground-muted);
+}
+.k12-anno__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--k12-sp-2);
+}
+.k12-anno__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k12-sp-2);
+  font-size: var(--k12-fs-body);
+  line-height: 1.6;
+  color: var(--foreground);
+}
+.k12-anno__badge {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--k12-r-pill);
+  border: 1px solid var(--k12-brass);
+  color: var(--k12-brass-deep);
+  font-family: var(--k12-font-num);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.k12-anno__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.k12-diagram {
+  margin: var(--k12-sp-4) 0 0;
+  padding: var(--k12-sp-3);
+  border: 1px solid var(--k12-line);
+  border-radius: 10px;
+  background: var(--k12-canvas);
+  max-width: var(--k12-w-narrow);
+}
+.k12-diagram__title {
+  margin: 0 0 var(--k12-sp-2);
+  font-size: var(--k12-fs-h3);
+  font-weight: var(--k12-fw-h3);
+  color: var(--foreground-strong);
+}
+.k12-diagram__svg { width: 100%; height: auto; display: block; }
+.k12-diagram__caption {
+  margin: var(--k12-sp-2) 0 0;
+  font-size: var(--k12-fs-caption, 13px);
+  color: var(--foreground-muted);
+}
+.k12-diagram__rowlabel { font-size: 15px; fill: var(--foreground); }
+.k12-diagram__seglabel { font-size: 13px; fill: var(--foreground-muted); }
+.k12-diagram__total { font-size: 14px; font-weight: 600; fill: var(--foreground-strong); }
+.k12-diagram__seg {
+  fill: var(--k12-brand-graphic);
+  stroke: var(--k12-primary);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: k12-diagram-grow var(--k12-dur-slow) var(--k12-ease-out-quart) both;
+  animation-delay: calc(var(--seg-i, 0) * 140ms);
+}
+.k12-diagram__seg--unknown {
+  fill: var(--k12-primary-soft);
+  stroke: var(--k12-primary-text);
+  stroke-dasharray: 5 4;
+  animation-delay: calc(var(--seg-i, 0) * 140ms + 200ms);
+}
+.k12-diagram__qmark { font-size: 20px; font-weight: 700; fill: var(--k12-primary-text); }
+.k12-diagram__tick { stroke: var(--k12-line); stroke-width: 1.5; }
+.k12-diagram__ticklabel { font-size: 13px; fill: var(--foreground-muted); }
+.k12-diagram__brace { fill: none; stroke: var(--k12-brass); stroke-width: 2; }
+.k12-diagram__bracelabel { font-size: 14px; font-weight: 600; fill: var(--k12-brass-deep); }
+.k12-diagram__vcircle {
+  fill-opacity: 0.42;
+  stroke-width: 2;
+}
+.k12-diagram__vcircle--1 { fill: var(--k12-primary-soft); stroke: var(--k12-primary); }
+.k12-diagram__vcircle--2 { fill: var(--k12-success-soft); stroke: var(--k12-success); }
+.k12-diagram__vcircle--3 { fill: var(--k12-warning-soft); stroke: var(--k12-warning); }
+.k12-diagram__region { font-size: 14px; fill: var(--foreground); }
+.k12-diagram__geo-edge {
+  fill: none;
+  stroke: var(--foreground-strong);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.k12-diagram__geo-edge--hidden { stroke: var(--foreground-muted); stroke-width: 1.5; }
+.k12-diagram__geo-edge--aux { stroke: var(--k12-line); stroke-width: 1.2; }
+.k12-diagram__geo-circle {
+  fill: none;
+  stroke: var(--foreground-strong);
+  stroke-width: 1.8;
+}
+.k12-diagram__geo-point { fill: var(--foreground-strong); }
+.k12-diagram__geo-pointlabel {
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--foreground-strong);
+}
+.k12-diagram__geo-edgelabel { font-size: 13px; fill: var(--foreground-muted); }
+.k12-diagram__geo-angle {
+  fill: none;
+  stroke: var(--k12-brass-deep);
+  stroke-width: 1.4;
+}
+.k12-diagram__geo-anglelabel { font-size: 13px; fill: var(--k12-brass-deep); }
+.k12-diagram__geo-tick { stroke: var(--foreground-strong); stroke-width: 1.6; }
+.k12-diagram__canvas { display: block; margin-top: 8px; border: 1px solid var(--k12-line); border-radius: 8px;
+  /* 制图仪浅色面板：与主题解耦（GeoGebra 式白底），任何主题下对比度恒定 */
+  background: #f7f9fc; }
+.k12-diagram__actions { display: flex; align-items: center; gap: var(--k12-sp-3); margin-top: var(--k12-sp-2); }
+.k12-diagram__hint { font-size: 13px; color: var(--foreground-subtle, var(--foreground-muted)); }
+.k12-diagram__verify { font-size: 13px; font-weight: 600; }
+.k12-diagram__verify[data-verify="pass"] { color: var(--k12-success); }
+.k12-diagram__verify[data-verify="fail"] { color: var(--k12-danger); }
+.k12-diagram--force .k12-diagram__svg { display: block; width: 100%; height: auto;
+  background: #f7f9fc; border: 1px solid var(--k12-line); border-radius: 8px; }
+.k12-diagram__force-surface { stroke: var(--foreground-strong); stroke-width: 2; stroke-linecap: round; }
+.k12-diagram__force-surface--ground { stroke: var(--foreground-muted); stroke-width: 1.6; }
+.k12-diagram__force-angle { font-size: 14px; font-weight: 600; fill: var(--foreground-muted); }
+.k12-diagram__force-body { fill: rgba(96, 156, 255, 0.14); stroke: var(--foreground-strong); stroke-width: 2; }
+.k12-diagram__force-bodylabel { font-size: 15px; font-weight: 700; fill: var(--foreground-strong); }
+.k12-diagram__force-dot { fill: var(--foreground-strong); }
+.k12-diagram__force-arrow { stroke: var(--foreground-strong); stroke-width: 2.4; stroke-linecap: round; }
+.k12-diagram__force-head { fill: var(--foreground-strong); stroke: none; }
+.k12-diagram__force-arrow--strong { stroke: var(--k12-danger); }
+.k12-diagram__force-head.k12-diagram__force-arrow--strong { fill: var(--k12-danger); }
+.k12-diagram__force-part { stroke: var(--foreground-muted); stroke-width: 1.8; }
+.k12-diagram__force-head.k12-diagram__force-part { fill: var(--foreground-muted); }
+.k12-diagram__force-aux { stroke: var(--k12-line); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.k12-diagram__force-label { font-size: 15px; font-weight: 700; fill: var(--foreground-strong); }
+.k12-diagram__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(10, 14, 24, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.k12-diagram--modal {
+  background: #f7f9fc;
+  border-radius: 14px;
+  padding: var(--k12-sp-4);
+  max-width: 94vw;
+  max-height: 94vh;
+  overflow: auto;
+  box-shadow: 0 18px 60px rgba(6, 12, 30, 0.45);
+}
+.k12-diagram__grid { stroke: var(--k12-line-hairline, #e3e8f0); stroke-width: 1; }
+.k12-diagram__axis { stroke: var(--foreground); stroke-width: 1.5; }
+.k12-diagram__serieslabel { font-size: 13px; font-weight: 600; }
+.k12-diagram {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.k12-btn {
+  white-space: nowrap;
+  flex: none;
+}
+.k12-btn--primary {
+    width: 100%;
+  }
+.k12-btn--primary { margin-right: auto; }
+.k12-btn { min-height: 40px; }
+.k12-btn { flex: none; }
+.k12-btn { grid-column: 2 / -1; justify-self: start; margin-top: 6px; }
+.k12-btn { grid-column: 3; grid-row: 1; justify-self: end; margin: 0; }
+.k12-btn { grid-column: 1 / -1; }
+.k12-btn { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; }
+.k12-btn { flex: 1; }
+.k12-btn--primary{justify-self:end}
+.k12-diagram__verifynote{margin:0 0 8px;padding:8px 11px;border-left:3px solid var(--k12-danger);
+border-radius:8px;background:var(--k12-danger-soft);color:var(--foreground-2,var(--foreground-muted));font-size:12px;line-height:1.6}
+.k12-btn{flex:0 0 auto;white-space:nowrap}
+.k12-diagram--stage{margin:0;padding:0;border:0;background:transparent;max-width:none;width:100%}
+.k12-diagram__stage-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.k12-diagram__spacer{flex:1;min-width:8px}
+.k12-diagram__zoom{min-width:40px;text-align:center;font:600 12px var(--k12-font-num);color:var(--foreground-muted)}
+.k12-diagram{width:100%}
+.k12-btn--primary{margin-left:auto}
+.k12-btn--primary{flex:1}
+.k12-btn{flex:1}
+.k12-btn,.k12-archive__problem .k12-tag{grid-column:2;justify-self:start}
+/* 可调参数（2026-11-23）：一个点沿线段移动，滑块放在图下方 */
+.k12-diagram__param { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--foreground-muted); }
+.k12-diagram__param label { white-space: nowrap; }
+.k12-diagram__param input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--k12-accent, #b0501e); }
+.k12-diagram__param-value { min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--foreground-strong); }
+
+/* Table / logic grid (truth tables, logic matching grids, comparison matrices) */
+.k12-diagram .k12-dtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--k12-fs-h3, 14px);
+  line-height: 1.5;
+  color: var(--foreground-strong, var(--foreground));
+}
+.k12-diagram .k12-dtable th,
+.k12-diagram .k12-dtable td {
+  padding: 9px 12px;
+  border: 1px solid var(--k12-line, var(--border));
+  text-align: center;
+  vertical-align: middle;
+  word-break: break-word;
+}
+.k12-diagram .k12-dtable th {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--k12-primary, #e15b38) 8%, transparent);
+  color: var(--foreground-strong, var(--foreground));
+}
+.k12-diagram .k12-dtable td:first-child {
+  font-weight: 500;
+  color: var(--foreground-strong, var(--foreground));
+}
+.k12-diagram .k12-dtable [data-highlight="true"] {
+  background: var(--k12-primary-soft, rgba(225, 91, 56, 0.14));
+  color: var(--k12-primary-text, #b54020);
+  font-weight: 600;
+}

@@ -1,0 +1,235 @@
+/* Shared by the desktop shell, tutor portals and both workspace layouts. */
+@media screen {
+  :root {
+    --lk-stars: url('/linkey-sky.svg');
+    --lk-space:
+      var(--lk-stars), radial-gradient(ellipse at 74% 12%, #153e79, transparent 62%), #050921;
+    --lk-action: linear-gradient(115deg, #155dd1, #304cc3);
+    --lk-halo: 0 0 0 3px #287cff22;
+    --lk-pane: 0 2px 4px #0d347005, 0 12px 32px -21px #143e8140;
+  }
+
+  html:root:not(.dark),
+  html:root[data-lt-theme] {
+    --background: #f2f6ff;
+    --foreground: #102649;
+    --primary: #185ac9;
+    --primary-foreground: white;
+    --secondary: #e8f0ff;
+    --secondary-foreground: #18396c;
+    --muted: #edf3fc;
+    --muted-foreground: #506585;
+    --accent: #e1edff;
+    --accent-foreground: #143e86;
+    --card: white;
+    --popover: white;
+    --card-foreground: #102649;
+    --popover-foreground: #102649;
+    --border: #d8e3f5;
+    --input: #bdcfe9;
+    --ring: #246be3;
+  }
+
+  html:root.dark {
+    --background: #050921;
+    --foreground: #f4fbff;
+    --card: #101d3b;
+    --popover: #101d3b;
+    --card-foreground: #eef6ff;
+    --popover-foreground: #eef6ff;
+    --primary: #92cbff;
+    --primary-foreground: #071632;
+    --ring: #89dcff;
+    --secondary: #172948;
+    --secondary-foreground: #d9edff;
+    --muted: #152444;
+    --muted-foreground: #b3c9e7;
+    --border: #2c4369;
+    --input: #395782;
+    --accent: #193565;
+    --accent-foreground: #e5f5ff;
+  }
+  html:root.theme-glass {
+    --card: #15294b99;
+    --popover: #101e3bf5;
+  }
+  html.dark body {
+    background-image: var(--lk-stars);
+  }
+  ::selection {
+    background: #b5e4ff;
+    color: #061e49;
+  }
+  .dt-page-header {
+    padding-block: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dt-page-header .dt-page-title {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .dt-page-container .dt-page-icon {
+    color: var(--primary);
+  }
+  .dt-page-grid > :is(a, button, [role='button']):hover {
+    border-color: var(--ring);
+    box-shadow: var(--lk-pane);
+  }
+  :is(dialog, [role='dialog'], [role='alertdialog']) {
+    --overlay: #0509218c;
+  }
+  dialog::backdrop {
+    background: #05092199;
+    backdrop-filter: blur(5px);
+  }
+  :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  :where(input, textarea, select) {
+    accent-color: var(--primary);
+    caret-color: currentColor;
+  }
+  :where(main, aside, [role='dialog']) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+  }
+}
+@media screen {
+  .lk-entry,
+  .lk-viewer-bar {
+    background: var(--lk-space);
+  }
+  .lk-auth {
+    padding: 28px 16px;
+  }
+  .lk-auth > .max-w-sm {
+    padding: clamp(14px, 3vw, 24px);
+    border-radius: 24px;
+    background: var(--popover);
+    border: 1px solid #86bdff80;
+    box-shadow: 0 16px 60px #02062044;
+  }
+  .lk-auth h1,
+  .lk-legacy-lock > h1 {
+    font:
+      700 32px/1.2 'Segoe UI',
+      sans-serif;
+    letter-spacing: -0.045em;
+  }
+  .lk-auth h1::before,
+  .lk-legacy-lock > h1::before {
+    content: '';
+    display: block;
+    margin: 0 auto 12px;
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: url('/linkey-gate.png') center/cover;
+    box-shadow:
+      0 0 0 1px #87caff66,
+      0 6px 22px #079aff38;
+  }
+  .lk-auth > .max-w-sm > .rounded-2xl {
+    padding: 0;
+    box-shadow: none;
+    border: 0;
+    background: transparent;
+  }
+  .lk-auth input:focus-visible,
+  .lk-legacy-lock input:focus-visible {
+    box-shadow: var(--lk-halo);
+    border-color: var(--ring);
+  }
+  .lk-legacy-lock > h1,
+  .lk-legacy-lock > .mt-4,
+  .lk-viewer-bar > span,
+  .lk-service-wait,
+  .lk-service-wait > p {
+    color: #f4fbff;
+  }
+  .lk-viewer-bar {
+    border-bottom-color: #a1cdff42;
+  }
+  .lk-viewer-bar > button {
+    border-color: #87caff70;
+    background: #17366c;
+    color: #f4fbff;
+  }
+  .lk-viewer-bar > button:hover {
+    background: #245397;
+  }
+}
+
+/* Keep the initial server document aligned with the desktop splash until
+   the gate mounts. A bootstrap failure must never hide a recovery screen. */
+.lk-start {
+  display: none;
+}
+@media screen {
+  html[data-lk-start],
+  html[data-lk-start] body {
+    background: #050921;
+  }
+  html[data-lk-start] body:not(:has([data-lk-gate], [role='alert'])) > .lk-start {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background: var(--lk-stars), radial-gradient(ellipse at 51% 41%, #103771, #091a42 47%, #03051a);
+    color: #f4fbff;
+    text-align: center;
+    font:
+      600 min(1vh, 1.4vw)/1.5 'Segoe UI',
+      'Microsoft YaHei',
+      sans-serif;
+    animation: lk-start-fallback 0s 12s forwards;
+  }
+  .lk-start > div {
+    position: absolute;
+    inset: 30% 0 auto;
+  }
+  .lk-start > div::before {
+    content: '';
+    display: block;
+    margin: auto;
+    width: 15em;
+    height: 15em;
+    background: url('/linkey-gate.png') center/cover;
+    border-radius: 3.8em;
+    box-shadow:
+      0 0 0 1px #87caff66,
+      0 0 2em #079aff66,
+      0 0 9em #007bff88;
+  }
+  .lk-start strong {
+    display: block;
+    font:
+      bold 7.3em/1.1 'Segoe UI',
+      sans-serif;
+    letter-spacing: -0.045em;
+    margin: 0.27em 0 0.35em;
+  }
+  .lk-start span {
+    font-size: 2.65em;
+    letter-spacing: 0.16em;
+  }
+  .lk-start b {
+    color: #ffa370;
+    border-bottom: 3px solid #ff905f;
+  }
+  .lk-start small {
+    position: absolute;
+    inset: auto 0 10%;
+    font-size: max(13px, 1.85em);
+    color: #b4d3e8;
+    letter-spacing: 0.13em;
+  }
+  @keyframes lk-start-fallback {
+    to {
+      visibility: hidden;
+    }
+  }
+}

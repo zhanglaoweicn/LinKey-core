@@ -1,0 +1,114 @@
+/* Keep page help in the toolbar, outside scrolling editors and print surfaces. */
+.lk-guide-open, .lk-guide-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none; min-height: 36px; min-width: 36px; border-radius: 10px;
+  color: var(--primary); cursor: pointer;
+}
+.lk-guide-open { gap: 5px; border: 1px solid var(--lt-line); padding: 0 10px; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.lk-guide-open:hover, .lk-guide-close:hover { background: var(--lt-surface-2); }
+dialog.lk-guide { margin: auto; padding: 0; border: 0; width: min(440px, 92vw); max-height: 88dvh; border-radius: 20px; color: var(--lt-ink); background: var(--lt-surface); box-shadow: 0 18px 65px #0a255833; }
+dialog.lk-guide::backdrop { background: rgb(9 28 64 / 38%); }
+dialog.lk-guide section { position: relative; padding: 24px; }
+dialog.lk-guide h2 { margin-right: 36px; white-space: normal; font-size: 20px; font-weight: 700; line-height: 1.45; }
+.lk-guide-close { position: absolute; right: 14px; top: 14px; }
+dialog.lk-guide ol { counter-reset: step; display:grid; gap:14px; margin:20px 0; padding:0; }
+dialog.lk-guide li { display: grid; grid-template-columns: 28px 1fr; gap:10px; white-space: normal; line-height: 1.75; font-size:15px; color:var(--lt-ink-2); }
+dialog.lk-guide li::before { counter-increment:step; content:counter(step); height:28px; border-radius:50%; text-align:center; color:var(--primary); background:var(--lt-surface-2); font-weight:700; }
+dialog.lk-guide section > div { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; border-top:1px solid var(--lt-line); padding-top:16px; }
+dialog.lk-guide .lt-link { display:inline-flex; align-items:center; gap:6px; font-size:14px; }
+@media screen {
+  .lt-app .lt-topbar-title { flex-shrink:0; max-width: 12em; }
+  .lt-app .lt-topbar-search { flex-shrink:1; min-width: 40px; }
+  .lt-app .lt-topbar-actions { flex:none; }
+  .lt-app .lt-topbar { gap:8px; }
+  .lt-app .lt-topbar button:focus-visible, .lt-app #lk-main :where(a,button,summary):focus-visible { outline:3px solid var(--primary); outline-offset:2px; }
+  .lt-app #lk-main .lt-page-head > :first-child { flex:1 1 340px; min-width:0; }
+  .lt-app #lk-main .lt-page-head { align-items:center; gap:16px; }
+  .lt-app #lk-main .lt-page-head > :last-child:not(:first-child) { max-width:100%; flex-wrap:wrap; }
+  .lt-app #lk-main .lt-page-head .lt-sub { font-size:14px; line-height:1.65; max-width:40em; }
+  .lt-app #lk-main .lt-empty { gap:10px; padding:28px 18px; }
+  .lt-app #lk-main .lt-empty p { font-size:14px; line-height:1.7; max-width:38em; }
+  .lt-app #lk-main .lt-page :is(.lt-btn,.lt-btn-sm) { min-height:38px; height:auto; padding-block:7px; font-size:14px; line-height:1.45; white-space:normal; }
+  .lt-app #lk-main .lt-page :where(textarea,input:not([type]),input[type=text],input[type=search],select) { font-size:15px; line-height:1.55; }
+  .lt-app #lk-main .lt-page textarea { line-height:1.8; padding:12px; }
+  .lt-app #lk-main :where(textarea,input,select):focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+  .lt-app #lk-main .lt-page .lt-eyebrow { font-size:13px; letter-spacing:.025em; }
+  .lt-app #lk-main .lt-page .lt-section-title { font-size:16px; }
+  #lk-main[data-page=practice] [role=status]:empty { display:none; }
+  #lk-main[data-page=practice] [role=status]:not(:empty) { border:1px solid var(--lt-line); border-left:4px solid var(--primary); background:var(--lt-surface); padding:3px 16px; border-radius:12px; }
+  #lk-main[data-page=practice] .lt-page > section.grid:first-of-type { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+  #lk-main[data-page=practice] .lt-page > section.grid:first-of-type .lt-card { padding:13px 15px; }
+  #lk-main[data-page=practice] .lt-page > section.grid:first-of-type .lt-card > div:not(.lt-stat-num) { font-size:13px; }
+  #lk-main[data-page=practice] [role=tablist] { display:flex; flex-wrap:wrap; gap:6px; }
+  #lk-answer-area { scroll-margin-block:16px; }
+  .lk-field { display:block; font-weight:600; color:var(--lt-ink-2); margin:4px 0 7px; font-size:14px; }
+  #lk-main[data-page=writing] textarea[placeholder^="在这里写"] { font-size:17px; line-height:1.95; min-height:clamp(230px,34vh,480px); }
+  #lk-main[data-page=parent] header.sticky { position:static; margin:0; padding:0 0 16px; border-radius:0; background:transparent; }
+  #lk-main[data-page=parent] header > div:first-child { flex:1 1 100%; }
+  .lt-app #lk-main:is([data-page=parent],[data-page=report],[data-page=training],[data-page=plan],[data-page=books],[data-page=reading]) .lt-page p[class*="text-[1"] { font-size:max(14px, .875rem); line-height:1.7; }
+  .lt-app #lk-main:is([data-page=reading],[data-page=writing],[data-page=plan],[data-page=books]) .lt-page > .grid > * { min-width:0; }
+  @media(max-width:1120px) {
+    .lk-guide-open {padding:0;}
+    .lk-guide-open span {display:none}
+    .lt-app .lt-topbar {padding-inline:12px;gap:5px;}
+    .lt-app .lt-topbar-search {width:38px;justify-content:center;padding:0;}
+    .lt-app .lt-topbar-search-text,.lt-app .lt-topbar-kbd {display:none}
+  }
+  @media(max-width:900px) {
+    #lk-main[data-page=practice] .lt-page > section.grid:first-of-type { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .lt-app .lt-topbar-title {flex-shrink:1;}
+    .lt-app #lk-main .lt-page-head {gap:10px}
+    .lt-app #lk-main .lt-page {padding-inline:16px;gap:14px}
+  }
+}
+@media print { .lk-guide-open,dialog.lk-guide {display:none!important} }
+
+@media screen {
+  .lt-app #lk-main .lt-page select { align-self:start; min-height:40px; min-width:0; }
+  .lt-app #lk-main .lt-page .lk-count { display:inline-flex; align-items:center; gap:7px; flex:none; align-self:start; font-size:14px; color:var(--lt-ink-2); white-space:nowrap; }
+  .lt-app #lk-main .lt-page .lk-count input { width:70px; min-height:40px; font-size:15px; }
+  .lt-app #lk-main .lk-material-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%; margin-top:14px; padding-top:12px; border-top:1px solid var(--lt-line); }
+  .lt-app #lk-main .lk-material-actions > * { flex:none; }
+  .lt-app #lk-main .lk-material-actions > button:last-child { margin-left:auto; }
+  .lt-app #lk-main .lk-materials { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,395px),1fr)); align-items:start; gap:14px; }
+  .lt-app #lk-main .lk-materials article { max-width:100%; min-width:0; }
+  .lt-app #lk-main .lk-materials article button { white-space:nowrap; }
+  .lt-app #lk-main .lk-materials article span { font-size:13px; }
+  .lt-app #lk-main[data-page=writing] aside .lt-card { max-height: min(42vh,430px); overflow:auto; }
+  .lt-app #lk-main[data-page=practice] #lk-answer-area { scroll-margin-top:12px; }
+  .lt-app #lk-main[data-page=practice] #lk-answer-area .lt-section-title {font-size:17px;}
+  .lt-app #lk-main[data-page=practice] [role=tablist] button {white-space:nowrap;}
+  .lt-app #lk-main .lt-page .lk-count + label { align-self:start; min-height:40px; }
+  .lt-app #lk-main[data-page=parent] .lt-card button {min-height:36px;}
+  @media(min-width:820px) and (max-width:1023px) {
+    #lk-main[data-page=writing] .lt-page > .grid {grid-template-columns:218px minmax(0,1fr);}
+    #lk-main[data-page=plan] .lt-page > .grid {grid-template-columns:270px minmax(0,1fr);}
+  }
+}
+
+/* Touch-sized choices for children who prefer pointing to typing. */
+.lt-app .lk-learn {display:grid;gap:18px;min-width:0;color:var(--lt-ink);font-size:15px;line-height:1.65}
+.lt-app .lk-learn h2,.lt-app .lk-learn summary {font-size:17px;font-weight:650;margin-bottom:10px}
+.lt-app .lk-learn summary {cursor:pointer}
+.lt-app .lk-band {background:linear-gradient(110deg,var(--lt-surface),var(--lt-surface-2));border:1px solid var(--lt-line);padding:20px;border-radius:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.lt-app .lk-band p {margin-top:6px;color:var(--lt-ink-2)}
+.lt-app .lk-picks {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.lt-app .lk-picks button,.lt-app .lk-topic-grid a {display:flex;align-items:center;gap:10px;border:1px solid var(--lt-line);background:var(--lt-surface);padding:9px 16px;min-height:44px;font-weight:550;font-size:15px;color:var(--lt-ink);border-radius:13px;text-align:left}
+.lt-app .lk-picks button:hover,.lt-app .lk-topic-grid a:hover {border-color:var(--lt-indigo)}
+.lt-app .lk-picks button[aria-pressed=true] {background:#234fa4;border-color:#234fa4;color:white}
+.lt-app .lk-chapters {display:grid;grid-template-columns:minmax(180px,25%) minmax(0,1fr);gap:22px}
+.lt-app .lk-chapters .lk-picks {display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;max-height:48vh;overflow:auto}
+.lt-app .lk-topic-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+.lt-app .lk-topic-grid a {min-height:66px}
+.lt-app .lk-topic-grid svg {color:var(--lt-indigo);flex:none}
+.lt-app .lk-topic-grid span {flex:1}
+.lt-app .lk-file-row {display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:14px 0;border-top:1px solid var(--lt-line);overflow-wrap:anywhere}
+.lt-app .lk-books article {border-top:4px solid #5684c8}
+.lt-app .lk-books article:nth-child(3n+2){border-top-color:#33968a}
+.lt-app .lk-books article:nth-child(3n){border-top-color:#d29648}
+.lt-app [aria-label="知识卡自测"] {font-size:15px}
+.lt-app [aria-label="知识卡自测"] button {min-height:42px}
+@media(max-width:800px){.lt-app .lk-chapters {grid-template-columns:1fr}.lt-app .lk-chapters .lk-picks {max-height:24vh}}
+
+.lt-app #lk-main .lk-chapters .lk-picks button { flex:none; height:auto; min-height:46px; white-space:normal; overflow-wrap:anywhere; line-height:1.5; padding:10px 12px; }
+.lt-app #lk-main .lk-chapters .lk-picks {align-self:start; padding-right:6px;}
