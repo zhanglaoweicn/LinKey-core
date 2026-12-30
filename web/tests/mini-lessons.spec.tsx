@@ -71,3 +71,23 @@ it('keeps experiment notes scoped and only offers the delayed question after the
   expect(screen.getByText(/复测已答对/)).toBeVisible()
   expect(JSON.parse(localStorage.getItem(key)!)['physics-044'].reviewed).toBeGreaterThan(0)
 })
+
+it.each([
+  ['杠杆会向哪边转？', '6', '保持平衡', '左端', '4 N'],
+  ['拉绳做的功去了哪里？', '40', '效率 60.0%', '60%', '20 J'],
+  ['干路电流如何变化？', '0', '干路 0.2 A', '0.9 A', '0.5 A'],
+])('records %s and schedules review', async (title, value, result, first, second) => {
+  render(<MiniLessons onLab={vi.fn()} />)
+  const press = async (t: string) => fireEvent.click(await screen.findByText(t))
+  await press(title)
+  await press('看例子')
+  await press('做实验')
+  fireEvent.change(screen.getByRole('slider'), { target: { value } })
+  await press('记录到实验观察')
+  expect((screen.getByLabelText('实验观察') as HTMLTextAreaElement).value).toContain(result)
+  await press('独立检测')
+  await press(first)
+  await press('换题复测')
+  await press(second)
+  expect(screen.getByText(/2\/2/)).toBeTruthy()
+})

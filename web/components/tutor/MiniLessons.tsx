@@ -81,6 +81,79 @@ const lessons = [
       ],
     ],
   },
+
+  {
+    id: 'physics-044-turn',
+    tag: '力矩大小',
+    grade: '八下',
+    title: '杠杆会向哪边转？',
+    cue: '两边的力一样大，就一定平衡吗？',
+    idea: '水平杠杆从静止释放，两侧竖直向下的力分别乘力臂，乘积较大的一侧先下沉。忽略杠杆自重和摩擦。',
+    example: '左边 3 N × 4 cm，右边 2 N × 8 cm。右侧的 16 N·cm 大于左侧的 12 N·cm，右端先下沉。',
+    task: '固定左力矩为 12 N·cm，右力为 2 N。找出平衡点，再将右力臂增加 1 cm。',
+    quiz: [
+      [
+        '左力矩为 12 N·cm，右力为 2 N，右力臂为 5 cm。哪端先下沉？',
+        '左端',
+        '右端',
+        '保持平衡',
+        '右力矩为 10 N·cm，小于 12 N·cm。',
+      ],
+      [
+        '左力矩为 12 N·cm，右力臂 3 cm。右力至少要达到多少才能阻止左端下沉？',
+        '4 N',
+        '3 N',
+        '2 N',
+        '临界条件是两端力矩相等。',
+      ],
+    ],
+  },
+  {
+    id: 'physics-045-eff',
+    tag: '机械效率',
+    grade: '八下',
+    title: '拉绳做的功去了哪里？',
+    cue: '额外功越大，效率会怎样？',
+    idea: '匀速提升时，有用功是物重乘上升高度。总功等于有用功与额外功之和，机械效率是有用功与总功的比值。',
+    example: '提升重物做有用功 60 J，另做功 15 J，总功 75 J，效率为 60 ÷ 75 = 80%。',
+    task: '将 60 N 的物体提高 1 m，比较额外功为 0、15 和 40 J 时的效率。',
+    quiz: [
+      ['有用功 60 J，总功 100 J，效率是多少？', '60%', '40%', '100%', '60 ÷ 100 = 60%。'],
+      [
+        '有用功 80 J，效率 80%，额外功是多少？',
+        '20 J',
+        '16 J',
+        '100 J',
+        '总功 100 J，减去有用功得到 20 J。',
+      ],
+    ],
+  },
+  {
+    id: 'physics-055-sum',
+    tag: '并联电流',
+    grade: '九年级',
+    title: '干路电流如何变化？',
+    cue: '断开一条支路，另一条支路的电流会变吗？',
+    idea: '理想恒压电源下，两条定值电阻支路相互独立。干路电流等于各支路电流之和。',
+    example: '两条支路分别为 0.2 A 和 0.3 A，干路为 0.5 A。断开后者后干路为 0.2 A。',
+    task: '调节第二支路电流，记录两组数据。将它设为零模拟断路，比较干路与第一支路读数。',
+    quiz: [
+      [
+        '两条并联支路电流分别为 0.4 A、0.5 A，干路是多少？',
+        '0.9 A',
+        '0.1 A',
+        '0.5 A',
+        '支路相加得到 0.9 A。',
+      ],
+      [
+        '干路为 0.8 A，第一支路为 0.3 A。只断开第一支路后干路是多少？',
+        '0.5 A',
+        '0.3 A',
+        '0 A',
+        '第二支路电流不变，为 0.8 − 0.3 = 0.5 A。',
+      ],
+    ],
+  },
 ]
 type Lesson = (typeof lessons)[number]
 const scope = () => JSON.stringify([activeWorkspaceId(), getActiveChildId()])
@@ -106,8 +179,24 @@ const review = [
     '2 盏',
     '两条支路都必须经过干路，干路断开后均不能构成通路。',
   ],
+
+  [
+    '左侧 2 N × 8 cm，右侧 4 N × 4 cm，水平释放时会怎样？',
+    '左端下沉',
+    '保持平衡',
+    '右端下沉',
+    '两侧力矩均为 16 N·cm。',
+  ],
+  ['有用功不变，减少额外功后效率如何变化？', '提高', '不变', '下降', '分子不变，分母减小。'],
+  [
+    '两支路并联，干路 1 A，一支路为 0.6 A，另一支路呢？',
+    '1.6 A',
+    '0.6 A',
+    '0.4 A',
+    '由干路电流减去已知支路电流。',
+  ],
 ] as const
-const correct = [2, 3, 1]
+const correct = [2, 3, 1, 2, 1, 3]
 const day = 86400000
 type Progress = {
   step: number
@@ -396,10 +485,26 @@ function Study({ owner, onLab }: { owner: string; onLab: (id: string) => void })
             {step === 2 && (
               <>
                 <p>{lesson.task}</p>
-                <button className="lt-btn lt-btn-soft mt-2" onClick={() => onLab(lesson.id)}>
-                  打开对应实验
-                </button>
-                <p className="text-sm">观察后回到上方，继续检测。切换实验会重置当前读数。</p>
+                {lesson.id.split('-').length === 3 ? (
+                  <Extension
+                    key={lesson.id}
+                    id={lesson.id}
+                    record={value =>
+                      change({
+                        observation: [progress.observation, value].filter(Boolean).join('\n'),
+                      })
+                    }
+                    remaining={400 - (progress.observation?.length || 0)}
+                  />
+                ) : (
+                  <>
+                    {' '}
+                    <button className="lt-btn lt-btn-soft mt-2" onClick={() => onLab(lesson.id)}>
+                      打开对应实验
+                    </button>
+                    <p className="text-sm">观察后回到上方，继续检测。切换实验会重置当前读数。</p>
+                  </>
+                )}
               </>
             )}
             {quiz && (
@@ -454,7 +559,10 @@ function Study({ owner, onLab }: { owner: string; onLab: (id: string) => void })
                 重新学习
               </button>
             )}
-            <Link href={'/tutor/kp/' + lesson.id} className="lt-link">
+            <Link
+              href={'/tutor/kp/' + lesson.id.split('-').slice(0, 2).join('-')}
+              className="lt-link"
+            >
               查看知识卡
             </Link>
           </div>
@@ -552,5 +660,57 @@ function Study({ owner, onLab }: { owner: string; onLab: (id: string) => void })
       ) : null}
       {warning && <p role="alert">{warning}</p>}
     </section>
+  )
+}
+
+function Extension({
+  id,
+  record,
+  remaining,
+}: {
+  id: string
+  record: (value: string) => void
+  remaining: number
+}) {
+  const turn = id.endsWith('-turn'),
+    eff = id.endsWith('-eff')
+  const [n, set] = useState(turn ? 4 : eff ? 15 : 3)
+  const max = turn ? 12 : eff ? 60 : 10
+  const label = turn ? '右力臂' : eff ? '额外功' : '第二支路电流'
+  const reading = turn ? n + ' cm' : eff ? n + ' J' : (n / 10).toFixed(1) + ' A'
+  const result = turn
+    ? '右力矩 ' + 2 * n + ' N·cm，' + (n === 6 ? '保持平衡' : n > 6 ? '右端下沉' : '左端下沉')
+    : eff
+      ? '总功 ' + (60 + n) + ' J，效率 ' + (6000 / (60 + n)).toFixed(1) + '%'
+      : '第一支路 0.2 A，干路 ' + ((2 + n) / 10).toFixed(1) + ' A'
+  const row = label + ' ' + reading + ' → ' + result
+  const full = row.length + 1 > remaining
+  return (
+    <fieldset className="my-3 rounded-xl border p-4">
+      <legend>变量实验</legend>
+      <label>
+        {label} · {reading}
+        <input
+          className="block my-3 w-full accent-teal-700"
+          type="range"
+          min={0}
+          max={max}
+          value={n}
+          onChange={e => set(Number(e.target.value))}
+        />
+      </label>
+      <output className="block font-semibold" aria-live="polite">
+        {result}
+      </output>
+      <button
+        type="button"
+        className="lt-btn lt-btn-soft mt-3"
+        disabled={full}
+        onClick={() => record(row)}
+      >
+        记录到实验观察
+      </button>
+      {full && <p>观察栏空间不足，请先整理已有记录。</p>}
+    </fieldset>
   )
 }
